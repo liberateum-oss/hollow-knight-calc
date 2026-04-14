@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hollow Knight Damage Calculator</title>
+  <meta name="description" content="Calculate nail damage output, compare charm builds, and see how many hits to defeat any boss in Hollow Knight.">
+  <meta name="theme-color" content="#0f0f12">
+
+  <!-- PWA -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <!-- Fonts -->
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./base.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-label="Hollow Knight Damage Calculator">
+          <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10 12 L16 6 L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="16" y1="6" x2="16" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="3" fill="currentColor" opacity="0.3"/>
+        </svg>
+        <span class="logo-text">Nail Calc</span>
+      </div>
+      <button data-theme-toggle aria-label="Switch to light mode">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero">
+      <h1>Hollow Knight<br><span class="accent">Damage Calculator</span></h1>
+      <p class="subtitle">Configure your nail and charms, pick a boss, see the hits to kill.</p>
+    </section>
+
+    <div class="calculator">
+      <!-- Build Section -->
+      <section class="card build-card">
+        <h2 class="card-title">Your Build</h2>
+
+        <div class="form-group">
+          <label class="form-label" for="nail-select">Nail Upgrade</label>
+          <div class="nail-options" id="nail-select" role="radiogroup" aria-label="Nail upgrade">
+            <button class="nail-btn active" data-nail="0" role="radio" aria-checked="true">
+              <span class="nail-name">Old Nail</span>
+              <span class="nail-dmg">5 dmg</span>
+            </button>
+            <button class="nail-btn" data-nail="1" role="radio" aria-checked="false">
+              <span class="nail-name">Sharpened</span>
+              <span class="nail-dmg">9 dmg</span>
+            </button>
+            <button class="nail-btn" data-nail="2" role="radio" aria-checked="false">
+              <span class="nail-name">Channelled</span>
+              <span class="nail-dmg">13 dmg</span>
+            </button>
+            <button class="nail-btn" data-nail="3" role="radio" aria-checked="false">
+              <span class="nail-name">Coiled</span>
+              <span class="nail-dmg">17 dmg</span>
+            </button>
+            <button class="nail-btn" data-nail="4" role="radio" aria-checked="false">
+              <span class="nail-name">Pure Nail</span>
+              <span class="nail-dmg">21 dmg</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Damage Charms</label>
+          <div class="charm-grid">
+            <label class="charm-toggle">
+              <input type="checkbox" id="charm-strength" value="strength">
+              <span class="charm-chip">
+                <span class="charm-icon">💪</span>
+                <span class="charm-info">
+                  <span class="charm-name">Fragile / Unbreakable Strength</span>
+                  <span class="charm-desc">+50% nail damage (3 notches)</span>
+                </span>
+              </span>
+            </label>
+            <label class="charm-toggle">
+              <input type="checkbox" id="charm-fury" value="fury">
+              <span class="charm-chip">
+                <span class="charm-icon">🔥</span>
+                <span class="charm-info">
+                  <span class="charm-name">Fury of the Fallen</span>
+                  <span class="charm-desc">+75% nail damage at 1 mask (2 notches)</span>
+                </span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="damage-summary">
+          <div class="summary-row">
+            <span class="summary-label">Base Nail Damage</span>
+            <span class="summary-value" id="base-dmg">5</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Charm Multiplier</span>
+            <span class="summary-value" id="charm-mult">×1.00</span>
+          </div>
+          <div class="summary-row total">
+            <span class="summary-label">Damage Per Hit</span>
+            <span class="summary-value" id="total-dmg">5</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Great / Dash Slash</span>
+            <span class="summary-value" id="art-dmg">12</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Cyclone Slash (per hit)</span>
+            <span class="summary-value" id="cyclone-dmg">6</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Boss Section -->
+      <section class="card boss-card">
+        <h2 class="card-title">Boss Matchup</h2>
+
+        <div class="form-group">
+          <label class="form-label" for="boss-search">Search Boss</label>
+          <div class="search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="boss-search" class="search-input" placeholder="Type to filter bosses..." autocomplete="off">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="boss-category">Category</label>
+          <select id="boss-category" class="select-input">
+            <option value="all">All Bosses</option>
+            <option value="main">Main Game</option>
+            <option value="dream">Dream Bosses</option>
+            <option value="dlc">DLC Bosses</option>
+            <option value="godmaster">Godmaster</option>
+          </select>
+        </div>
+
+        <div class="boss-list" id="boss-list" role="listbox" aria-label="Select a boss">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Results -->
+        <div class="results" id="results" style="display:none;">
+          <div class="results-header">
+            <h3 id="result-boss-name">Boss Name</h3>
+            <span class="result-hp" id="result-boss-hp">HP: 0</span>
+          </div>
+          <div class="result-phases" id="result-phases"></div>
+          <div class="results-grid">
+            <div class="result-card nail-hits">
+              <span class="result-number" id="hits-nail">0</span>
+              <span class="result-label">Nail Hits</span>
+            </div>
+            <div class="result-card art-hits">
+              <span class="result-number" id="hits-art">0</span>
+              <span class="result-label">Great/Dash Slash Hits</span>
+            </div>
+            <div class="result-card cyclone-hits">
+              <span class="result-number" id="hits-cyclone">0</span>
+              <span class="result-label">Cyclone Slash Hits</span>
+            </div>
+          </div>
+          <p class="result-note" id="result-note"></p>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <p>Data sourced from the <a href="https://hollowknight.fandom.com/wiki/Damage_Values_and_Enemy_Health_(Hollow_Knight)" target="_blank" rel="noopener noreferrer">Hollow Knight Wiki</a>. Not affiliated with Team Cherry.</p>
+    </footer>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
